@@ -194,7 +194,12 @@ export function AiReviewSheet({
               )}
               {i.basis && i.chosen === null && !i.edited && (
                 <p className="-mt-1 px-3 pb-3 pl-7 text-xs text-chalk-muted">
-                  <span className="text-plate-green">USDA values</span> for &ldquo;{i.basis.name}&rdquo; at this portion
+                  <span className="text-plate-green">USDA values</span> for &ldquo;{i.basis.name}&rdquo; at this portion.{" "}
+                  {/* The match can be wrong: one tap goes back to the AI's own numbers */}
+                  <button type="button" onClick={() => { haptic(); update(i.key, { ...i.basis!.ai, basis: undefined, original: { calories: i.basis!.ai.calories, protein_g: i.basis!.ai.protein_g } }); }}
+                    className="font-semibold text-plate-blue">
+                    Not this food? Use the AI&apos;s {Math.round(i.basis.ai.calories * i.servings)} cal
+                  </button>
                 </p>
               )}
 

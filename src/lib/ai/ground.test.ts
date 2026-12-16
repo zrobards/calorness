@@ -28,3 +28,39 @@ describe("groundItems", () => {
     expect(r.basis).toBeUndefined();
   });
 });
+
+import { sameKindOfFood } from "./ground";
+
+describe("sameKindOfFood (choosing a USDA reference)", () => {
+  it("never uses the skin alone for skin-on thighs (the 924-calorie bug)", () => {
+    expect(sameKindOfFood("Roasted chicken thighs, skin-on", "Chicken, skin (drumsticks and thighs), cooked, roasted")).toBe(false);
+    expect(sameKindOfFood("Chicken thighs with skin", "Chicken, skin (drumsticks and thighs), cooked, roasted")).toBe(false);
+    expect(sameKindOfFood("Roasted chicken thighs, skin-on", "Chicken, broilers or fryers, thigh, meat and skin, cooked, roasted")).toBe(true);
+    expect(sameKindOfFood("Fried chicken skin", "Chicken, skin (drumsticks and thighs), cooked, fried, batter")).toBe(true);
+  });
+  it("doesn't use raw or dry values for cooked food", () => {
+    expect(sameKindOfFood("Grilled chicken breast", "Chicken, broilers or fryers, breast, meat only, raw")).toBe(false);
+    expect(sameKindOfFood("White rice", "Rice, white, long-grain, regular, dry")).toBe(false);
+    expect(sameKindOfFood("Banana", "Bananas, raw")).toBe(true);
+    expect(sameKindOfFood("Dried mango", "Mango, dried, sweetened")).toBe(true);
+  });
+});
+
+describe("groundItems after a correction", () => {
+  it("keeps the AI's corrected numbers (no USDA swap) when re-checking", async () => {
+    const [r] = await groundItems("u1", [rice], { referenceDensity: false });
+    expect(r.calories).toBe(300);
+    expect(r.basis).toBeUndefined();
+  });
+  it("remembers the AI's own numbers so the person can switch back", async () => {
+    const [r] = await groundItems("u1", [rice]);
+    expect(r.basis?.ai).toEqual({ calories: 300, protein_g: 5, carbs_g: 60, fat_g: 1 });
+  });
+});
+
+describe("sameKindOfFood, parts named later", () => {
+  it("skips 'skin only' entries for whole potatoes", () => {
+    expect(sameKindOfFood("Roasted baby potatoes", "Potatoes, baked, skin only, without salt")).toBe(false);
+    expect(sameKindOfFood("Roasted baby potatoes", "Potatoes, baked, flesh and skin, without salt")).toBe(true);
+  });
+});

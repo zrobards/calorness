@@ -73,7 +73,8 @@ export async function aiEstimate(input: {
   if ("label" in result) return { label: result.label };
   if (typedOnly && !correction && !reused) await saveAnswer(user.id, text!, result);
   // Packaged foods: swap the guess for the real label values when we can find the product
-  const grounded = await groundItems(user.id, result.items);
+  // After a correction, the person's description wins over database numbers and crowd nudges
+  const grounded = await groundItems(user.id, result.items, { referenceDensity: !correction });
   // Items the AI recognized as one of your foods use that food, exactly
   const withMine = grounded.map((item) => {
     const own = item.my_food ? mine.find((m) => m.prompt.id === item.my_food) : undefined;
@@ -81,7 +82,7 @@ export async function aiEstimate(input: {
   });
   // What everyone's corrections have taught us about foods like these
   // Matches, label lookups, and corrections are worked out fresh every time, even for a reused answer
-  return { ...result, items: await applyCorrections(withMine), reused: !!reused };
+  return { ...result, items: correction ? withMine : await applyCorrections(withMine), reused: !!reused };
 }
 
 /** Save reviewed AI estimates as foods and log them in one go. */
