@@ -92,8 +92,11 @@ export function buildPrompt(input: { image?: unknown; text?: string; previous?: 
       .join("\n");
     parts.push(
       `Your previous estimate was:\n${summary}\n\nThe user says this needs fixing: "${input.correction.trim()}"\n` +
-        "Trust the user's information about portions, ingredients, and cooking methods over what the photo suggests. " +
-        "Return the complete corrected list, including items that didn't change.",
+        "The user's information overrides the photo and your previous answer. Apply every part of it: " +
+        "if they name a different food than you listed (rice, not potatoes), replace that item; if they give an amount (2 cups), use that amount; " +
+        "if they say a cooking method (fried), use that method's calories; if they say something wasn't there (no sauce), remove it or take it out of the item. " +
+        "Return the complete corrected list, including items that didn't change, with the corrected numbers in the items themselves. " +
+        "In the note, say briefly what you changed; never describe a change that isn't in the items.",
     );
   }
   // The user's own foods: "my usual shake" should log their exact shake
